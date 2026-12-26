@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mening AI Studiyam — Rasm va Video Generator</title>
+  <style>
+    :root {
+      --bg: #0b0d12;
+      --surface: #141821;
+      --surface-2: #1c2230;
+      --border: #262e40;
+      --text: #eef1f7;
+      --muted: #98a2b8;
+      --accent: #6d5dfc;
+      --accent-hover: #5b4cf0;
+      --accent-2: #22d3ee;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    /* Header */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(11, 13, 18, 0.85);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .logo {
+      font-weight: 800;
+      font-size: 1.2rem;
+      letter-spacing: -0.02em;
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .nav-links {
+      display: flex;
+      gap: 18px;
+      font-size: 0.92rem;
+      color: var(--muted);
+    }
+    .nav-links a {
+      color: inherit;
+      text-decoration: none;
+    }
+    .nav-links a:hover { color: var(--text); }
+    .badge-free {
+      font-size: 0.8rem;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(34, 211, 238, 0.12);
+      color: var(--accent-2);
+      border: 1px solid rgba(34, 211, 238, 0.3);
+    }
+
+    /* Main Container */
+    main {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 40px 20px 64px;
+    }
+
+    /* Hero */
+    .hero {
+      text-align: center;
+      margin-bottom: 32px;
+    }
+    .hero h1 {
+      font-size: clamp(1.8rem, 4vw, 2.7rem);
+      font-weight: 800;
+      margin-bottom: 10px;
+    }
+    .hero p {
+      color: var(--muted);
+      max-width: 600px;
+      margin: 0 auto;
+    }
+
+    /* Generator Card */
+    .studio-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 20px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+      margin-bottom: 48px;
+    }
+
+    .tabs {
+      display: inline-flex;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 4px;
+      margin-bottom: 16px;
+    }
+    .tab-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 8px 18px;
+      border-radius: 9px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .tab-btn.active {
+      background: var(--surface-2);
+      color: var(--text);
+    }
+
+    .prompt-box {
+      width: 100%;
+      min-height: 110px;
+      resize: vertical;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 16px;
+      font-size: 0.98rem;
+      outline: none;
+      margin-bottom: 14px;
+    }
+    .prompt-box:focus {
+      border-color: var(--accent);
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .control-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    select, .file-label {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+    input[type="file"] { display: none; }
+
+    .generate-btn {
+      background: linear-gradient(135deg, var(--accent), #4f46e5);
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      padding: 11px 24px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: transform 0.15s, opacity 0.15s;
+    }
+    .generate-btn:hover { opacity: 0.92; transform: translateY(-1px); }
+    .generate-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    /* Output Area */
+    .result-area {
+      margin-top: 20px;
+      padding: 18px;
+      border-radius: 14px;
+      background: var(--bg);
+      border: 1px dashed var(--border);
+      display: none;
+      text-align: center;
+    }
+    .result-area.show { display: block; }
+    .result-meta {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 12px;
+    }
+    .result-preview {
+      max-width: 100%;
+      max-height: 360px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      margin: 0 auto;
+      display: block;
+    }
+
+    /* Templates Grid */
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 18px;
+    }
+    .section-head h2 { font-size: 1.3rem; }
+    .section-head span { font-size: 0.88rem; color: var(--muted); }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 16px;
+    }
+    .tpl-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: border-color 0.2s, transform 0.2s;
+    }
+    .tpl-card:hover {
+      border-color: var(--accent);
+      transform: translateY(-3px);
+    }
+    .tpl-thumb {
+      height: 140px;
+      background: linear-gradient(135deg, #1e2438, #2d1f47);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2rem;
+    }
+    .tpl-body {
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex: 1;
+    }
+    .tpl-title { font-weight: 700; font-size: 0.98rem; }
+    .tpl-desc { font-size: 0.84rem; color: var(--muted); flex: 1; }
+    .tpl-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 6px;
+    }
+    .tpl-tag {
+      font-size: 0.75rem;
+      color: var(--accent-2);
+      background: rgba(34, 211, 238, 0.1);
+      padding: 3px 8px;
+      border-radius: 6px;
+    }
+    .use-btn {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .use-btn:hover { background: var(--accent); border-color: var(--accent); }
+
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.85rem;
+      padding: 24px 20px;
+      border-top: 1px solid var(--border);
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="nav">
+      <div class="logo">⚡ FreeAI Studio</div>
+      <nav class="nav-links">
+        <a href="#studio">Generator</a>
+        <a href="#templates">Shablonlar</a>
+      </nav>
+      <div class="badge-free">Bepul Demo</div>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <h1>G‘oyangizni yozing, qolganini AI yaratadi</h1>
+      <p>Rasm va qisqa video yaratish uchun sodda interfeys. Tayyor shablonni tanlang yoki o‘zingizning prompt’ingizni kiriting.</p>
+    </section>
+
+    <!-- Generator Panel -->
+    <section id="studio" class="studio-card">
+      <div class="tabs">
+        <button class="tab-btn active" data-mode="image">🖼 Rasm yaratish</button>
+        <button class="tab-btn" data-mode="video">🎬 Video yaratish</button>
+      </div>
+
+      <textarea
+        id="promptInput"
+        class="prompt-box"
+        placeholder="Masalan: Toshkent kechasi, neon chiroqlar, kinematografik 4K uslub, realistik..."
+      ></textarea>
+
+      <div class="controls">
+        <div class="control-group">
+          <select id="modelSelect" title="Model tanlash">
+            <option value="flux-free">Flux (Bepul / Tez)</option>
+            <option value="sdxl-free">SDXL (Realistik)</option>
+            <option value="anime-free">Anime Style</option>
+          </select>
+
+          <select id="ratioSelect" title="O‘lcham">
+            <option value="1:1">1:1 (Kvadrat)</option>
+            <option value="16:9">16:9 (Keng)</option>
+            <option value="9:16">9:16 (Reels/Shorts)</option>
+          </select>
+
+          <label class="file-label" for="refImage">
+            📎 Rasm yuklash
+            <input id="refImage" type="file" accept="image/*" />
+          </label>
+          <span id="fileName" style="font-size:0.82rem; color:var(--muted); align-self:center;"></span>
+        </div>
+
+        <button id="generateBtn" class="generate-btn">Yaratish</button>
+      </div>
+
+      <div id="resultArea" class="result-area">
+        <div id="resultMeta" class="result-meta"></div>
+        <img id="resultImg" class="result-preview" alt="AI natija" />
+      </div>
+    </section>
+
+    <!-- Templates -->
+    <section id="templates">
+      <div class="section-head">
+        <h2>Mashhur shablonlar</h2>
+        <span>Tanlasangiz prompt avtomatik to‘ldiriladi</span>
+      </div>
+
+      <div class="grid">
+        <article class="tpl-card">
+          <div class="tpl-thumb">🌆</div>
+          <div class="tpl-body">
+            <div class="tpl-title">Kiberpank shahar</div>
+            <div class="tpl-desc">Neon chiroqli tungi ko‘cha, yomg‘ir aks etgan asfalt, kinematografik yorug‘lik.</div>
+            <div class="tpl-footer">
+              <span class="tpl-tag">Rasm</span>
+              <button class="use-btn" data-mode="image" data-prompt="Cyberpunk night city street, neon reflections on wet asphalt, cinematic lighting, ultra detailed">Qo‘llash</button>
+            </div>
+          </div>
+        </article>
+
+        <article class="tpl-card">
+          <div class="tpl-thumb">🧑‍🚀</div>
+          <div class="tpl-body">
+            <div class="tpl-title">3D multqahramon</div>
+            <div class="tpl-desc">Yuklangan portret asosida 3D animatsion uslubdagi qahramon yaratish.</div>
+            <div class="tpl-footer">
+              <span class="tpl-tag">Rasm</span>
+              <button class="use-btn" data-mode="image" data-prompt="3D animated movie character portrait, soft studio lighting, expressive eyes, clean background">Qo‘llash</button>
+            </div>
+          </div>
+        </article>
+
+        <article class="tpl-card">
+          <div class="tpl-thumb">🎥</div>
+          <div class="tpl-body">
+            <div class="tpl-title">Kamera yaqinlashishi</div>
+            <div class="tpl-desc">Oddiy suratga silliq cinematic zoom va yengil harakat effekti berish.</div>
+            <div class="tpl-footer">
+              <span class="tpl-tag">Video</span>
+              <button class="use-btn" data-mode="video" data-prompt="Smooth cinematic slow dolly zoom in, subtle wind movement, natural lighting, 5 seconds">Qo‘llash</button>
+            </div>
+          </div>
+        </article>
+
+        <article class="tpl-card">
+          <div class="tpl-thumb">📦</div>
+          <div class="tpl-body">
+            <div class="tpl-title">Mahsulot reklamasi</div>
+            <div class="tpl-desc">Do‘kon yoki brend uchun studiya yorug‘ligidagi professional product shot.</div>
+            <div class="tpl-footer">
+              <span class="tpl-tag">Rasm</span>
+              <button class="use-btn" data-mode="image" data-prompt="Minimalist studio product photography on marble podium, soft shadows, crisp reflections, 4k">Qo‘llash</button>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    FreeAI Studio — Frontend shablon (backend / API ulashga tayyor)
+  </footer>
+
+  <script>
+    let currentMode = "image";
+    const tabBtns = document.querySelectorAll(".tab-btn");
+    const promptInput = document.getElementById("promptInput");
+    const modelSelect = document.getElementById("modelSelect");
+    const ratioSelect = document.getElementById("ratioSelect");
+    const refImage = document.getElementById("refImage");
+    const fileName = document.getElementById("fileName");
+    const generateBtn = document.getElementById("generateBtn");
+    const resultArea = document.getElementById("resultArea");
+    const resultMeta = document.getElementById("resultMeta");
+    const resultImg = document.getElementById("resultImg");
+
+    function setMode(mode) {
+      currentMode = mode;
+      tabBtns.forEach(b => b.classList.toggle("active", b.dataset.mode === mode));
+      generateBtn.textContent = mode === "video" ? "Video yaratish" : "Rasm yaratish";
+      if (mode === "video") {
+        modelSelect.innerHTML = `
+          <option value="wan-free">Wan (Open-source Video)</option>
+          <option value="img2vid-free">Image-to-Video (Demo)</option>
+        `;
+      } else {
+        modelSelect.innerHTML = `
+          <option value="flux-free">Flux (Bepul / Tez)</option>
+          <option value="sdxl-free">SDXL (Realistik)</option>
+          <option value="anime-free">Anime Style</option>
+        `;
+      }
+    }
+
+    tabBtns.forEach(btn => {
+      btn.addEventListener("click", () => setMode(btn.dataset.mode));
+    });
+
+    refImage.addEventListener("change", () => {
+      fileName.textContent = refImage.files[0] ? refImage.files[0].name : "";
+    });
+
+    document.querySelectorAll(".use-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        setMode(btn.dataset.mode);
+        promptInput.value = btn.dataset.prompt;
+        promptInput.scrollIntoView({ behavior: "smooth", block: "center" });
+        promptInput.focus();
+      });
+    });
+
+    generateBtn.addEventListener("click", async () => {
+      const prompt = promptInput.value.trim();
+      if (!prompt) {
+        alert("Iltimos, avval prompt (g‘oya) yozing!");
+        return;
+      }
+
+      generateBtn.disabled = true;
+      generateBtn.textContent = "Yaratilmoqda...";
+      resultArea.classList.add("show");
+      resultMeta.textContent = `Rejim: ${currentMode.toUpperCase()} | Model: ${modelSelect.value} | O‘lcham: ${ratioSelect.value} — so‘rov yuborildi...`;
+      resultImg.style.display = "none";
+
+      // BU YERGA O'Z BEPUL API MANZILINGIZNI ULAYSIZ (masalan Google Colab / Hugging Face):
+      // const res = await fetch("https://sizning-api-manzilingiz/generate", {
+      //   method: "POST",
+      //   headers: { "Content-Type": "application/json" },
+      //   body: JSON.stringify({ mode: currentMode, model: modelSelect.value, ratio: ratioSelect.value, prompt })
+      // });
+
+      setTimeout(() => {
+        resultMeta.textContent = `Demo tayyor! Backend ulanganda bu yerda haqiqiy ${currentMode === "video" ? "video" : "rasm"} chiqadi. Prompt: "${prompt}"`;
+        resultImg.src = "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(
+          `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="450">
+            <defs>
+              <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#1e1b4b"/>
+                <stop offset="100%" stop-color="#0e7490"/>
+              </linearGradient>
+            </defs>
+            <rect width="100%" height="100%" fill="url(#g)"/>
+            <text x="50%" y="46%" fill="#ffffff" font-family="sans-serif" font-size="28" font-weight="bold" text-anchor="middle">AI ${currentMode.toUpperCase()} DEMO</text>
+            <text x="50%" y="56%" fill="#cbd5e1" font-family="sans-serif" font-size="16" text-anchor="middle">${modelSelect.value} • ${ratioSelect.value}</text>
+          </svg>`
+        );
+        resultImg.style.display = "block";
+        generateBtn.disabled = false;
+        generateBtn.textContent = currentMode === "video" ? "Video yaratish" : "Rasm yaratish";
+      }, 900);
+    });
+  </script>
+</body>
+</html>
