@@ -479,41 +479,23 @@
       // });
 
       setTimeout(() => {
-        const encodedPrompt = encodeURIComponent(`${prompt}, ${modelSelect.value}`);
-const [w, h] = ratioSelect.value === "16:9"
-  ? [1024, 576]
-  : ratioSelect.value === "9:16"
-    ? [576, 1024]
-    : [768, 768];
-const cleanPrompt = encodeURIComponent(prompt.trim());
-const [w, h] = ratioSelect.value === "16:9"
-  ? [1024, 576]
-  : ratioSelect.value === "9:16"
-    ? [576, 1024]
-    : [768, 768];
-
-const modelParam = modelSelect.value.toLowerCase().includes("flux")
-  ? "&model=flux"
-  : "";
-
-const imgUrl = `https://image.pollinations.ai/prompt/${cleanPrompt}?width=${w}&height=${h}&nologo=true${modelParam}&seed=${Date.now()}`;
-
-
-resultImg.onload = () => {
-  resultImg.style.display = "block";
-  resultMeta.textContent = `Tayyor! Rejim: ${currentMode.toUpperCase()} | ${ratioSelect.value}`;
-  generateBtn.disabled = false;
-  generateBtn.textContent = currentMode === "video" ? "Video yaratish" : "Rasm yaratish";
-};
-
-resultImg.onerror = () => {
-  resultMeta.textContent = "Hozircha bepul servis javob bermadi (limit yoki tarmoq). Birozdan keyin yana urinib ko‘ring.";
-  generateBtn.disabled = false;
-  generateBtn.textContent = currentMode === "video" ? "Video yaratish" : "Rasm yaratish";
-};
-
-resultImg.src = imgUrl;
-
+        resultMeta.textContent = `Demo tayyor! Backend ulanganda bu yerda haqiqiy ${currentMode === "video" ? "video" : "rasm"} chiqadi. Prompt: "${prompt}"`;
+        resultImg.src = "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(
+          `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="450">
+            <defs>
+              <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#1e1b4b"/>
+                <stop offset="100%" stop-color="#0e7490"/>
+              </linearGradient>
+            </defs>
+            <rect width="100%" height="100%" fill="url(#g)"/>
+            <text x="50%" y="46%" fill="#ffffff" font-family="sans-serif" font-size="28" font-weight="bold" text-anchor="middle">AI ${currentMode.toUpperCase()} DEMO</text>
+            <text x="50%" y="56%" fill="#cbd5e1" font-family="sans-serif" font-size="16" text-anchor="middle">${modelSelect.value} • ${ratioSelect.value}</text>
+          </svg>`
+        );
+        resultImg.style.display = "block";
+        generateBtn.disabled = false;
+        generateBtn.textContent = currentMode === "video" ? "Video yaratish" : "Rasm yaratish";
       }, 900);
     });
   </script>
