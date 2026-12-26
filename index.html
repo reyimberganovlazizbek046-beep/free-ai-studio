@@ -485,8 +485,19 @@ const [w, h] = ratioSelect.value === "16:9"
   : ratioSelect.value === "9:16"
     ? [576, 1024]
     : [768, 768];
+const cleanPrompt = encodeURIComponent(prompt.trim());
+const [w, h] = ratioSelect.value === "16:9"
+  ? [1024, 576]
+  : ratioSelect.value === "9:16"
+    ? [576, 1024]
+    : [768, 768];
 
-const imgUrl = `https://image.pollinations.ai/prompt/${encodedPrompt}?width=${w}&height=${h}&nologo=true&seed=${Date.now()}`;
+const modelParam = modelSelect.value.toLowerCase().includes("flux")
+  ? "&model=flux"
+  : "";
+
+const imgUrl = `https://image.pollinations.ai/prompt/${cleanPrompt}?width=${w}&height=${h}&nologo=true${modelParam}&seed=${Date.now()}`;
+
 
 resultImg.onload = () => {
   resultImg.style.display = "block";
